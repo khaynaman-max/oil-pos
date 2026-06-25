@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบขายน้ำมัน POS</title>
+
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+:root{--bg:#0d1117;--s:#161b22;--s2:#1c2331;--b:#30363d;--a:#f0a500;--a2:#e85d04;--g:#3fb950;--r:#f85149;--bl:#58a6ff;--t:#e6edf3;--m:#8b949e;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;}
+#lov{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;}
+.sp{width:44px;height:44px;border:3px solid var(--b);border-top-color:var(--a);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:14px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ltxt{color:var(--m);font-size:.9rem;}
+
+#lp{display:none;align-items:center;justify-content:center;min-height:100vh;
+  background:radial-gradient(ellipse at 30% 20%,rgba(240,165,0,.08),transparent 55%),var(--bg);}
+.lc{background:var(--s);border:1px solid var(--b);border-radius:18px;padding:44px 36px;width:400px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+.ll{width:58px;height:58px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:1.9rem;margin:0 auto 16px;}
+.lc h1{text-align:center;font-size:1.4rem;font-weight:700;margin-bottom:4px;}
+.lsub{text-align:center;color:var(--m);font-size:.85rem;margin-bottom:28px;}
+.flbl{display:block;font-size:.76rem;font-weight:600;color:var(--m);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em;}
+.fi{width:100%;background:var(--bg);border:1px solid var(--b);border-radius:10px;padding:11px 15px;color:var(--t);font-family:'Sarabun',sans-serif;font-size:1rem;margin-bottom:14px;transition:border-color .2s;}
+.fi:focus{outline:none;border-color:var(--a);}
+.bp{width:100%;padding:13px;background:linear-gradient(135deg,var(--a),var(--a2));color:#000;font-weight:700;font-size:1rem;border:none;border-radius:10px;cursor:pointer;font-family:'Sarabun',sans-serif;transition:opacity .2s;}
+.bp:hover{opacity:.9;}.bp:active{transform:scale(.98);}
+.le{background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.4);border-radius:8px;padding:9px 13px;font-size:.86rem;color:var(--r);margin-bottom:12px;display:none;}
+.lh{text-align:center;font-size:.76rem;color:var(--m);margin-top:16px;}
+.lh code{color:var(--a);background:var(--s2);padding:1px 6px;border-radius:4px;}
+
+#mp{display:none;min-height:100vh;}
+header{background:var(--s);border-bottom:1px solid var(--b);padding:0 18px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.hl{display:flex;align-items:center;gap:10px;}
+.hlo{width:34px;height:34px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+header h1{font-size:.95rem;font-weight:700;}
+.hr{display:flex;align-items:center;gap:8px;}
+.dbs{display:flex;align-items:center;gap:5px;font-size:.73rem;color:var(--m);background:var(--s2);border:1px solid var(--b);border-radius:20px;padding:3px 10px;}
+.dd{width:7px;height:7px;border-radius:50%;background:var(--m);}
+.dd.on{background:var(--g);box-shadow:0 0 6px var(--g);}
+.eb{background:var(--s2);border:1px solid var(--b);border-radius:20px;padding:3px 12px;font-size:.8rem;color:var(--a);}
+.bo{background:transparent;border:1px solid var(--b);border-radius:7px;padding:5px 11px;color:var(--m);font-size:.8rem;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .2s;}
+.bo:hover{border-color:var(--r);color:var(--r);}
+
+.tb{background:var(--s);border-bottom:1px solid var(--b);display:flex;padding:0 14px;}
+.tbn{padding:9px 15px;border:none;background:none;color:var(--m);font-family:'Sarabun',sans-serif;font-size:.86rem;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;}
+.tbn.ac{color:var(--a);border-bottom-color:var(--a);}
+
+.mg{display:grid;grid-template-columns:1fr 380px;height:calc(100vh - 101px);}
+.pp{padding:16px 18px;overflow-y:auto;background:var(--bg);}
+.pt{font-size:.75rem;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:10px;}
+.oc{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:14px 12px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden;user-select:none;}
+.oc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--cc,var(--a));opacity:0;transition:opacity .15s;}
+.oc:hover{border-color:var(--cc,var(--a));transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.3);}
+.oc:hover::before{opacity:1;}.oc:active{transform:translateY(0);}
+.oi{font-size:1.6rem;margin-bottom:6px;}
+.on_{font-weight:600;font-size:.88rem;margin-bottom:1px;}
+.og_{font-size:.68rem;color:var(--m);margin-bottom:7px;}
+.op{font-family:'IBM Plex Mono',monospace;font-size:.95rem;font-weight:600;color:var(--a);}
+.op span{font-size:.65rem;color:var(--m);font-weight:400;}
+.oa{position:absolute;top:8px;right:8px;width:19px;height:19px;border-radius:50%;background:var(--cc,var(--a));color:#000;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;opacity:0;transition:opacity .15s;}
+.oc:hover .oa{opacity:1;}
+
+.cp{background:var(--s);border-left:1px solid var(--b);display:flex;flex-direction:column;height:100%;}
+.ch{padding:13px 16px 11px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;}
+.ch h2{font-size:.9rem;font-weight:700;}
+.cc_{background:var(--a);color:#000;font-size:.68rem;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:5px;}
+.bc{background:none;border:1px solid var(--b);border-radius:5px;padding:3px 9px;color:var(--m);font-size:.72rem;cursor:pointer;font-family:'Sarabun',sans-serif;transition:all .14s;}
+.bc:hover{border-color:var(--r);color:var(--r);}
+.ci{flex:1;overflow-y:auto;padding:7px 13px;}
+.ce{text-align:center;color:var(--m);padding:40px 0;font-size:.86rem;}
+.cei{font-size:1.9rem;margin-bottom:7px;}
+.cit{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:1px solid var(--b);}
+.cit:last-child{border-bottom:none;}
+.cin{flex:1;min-width:0;}
+.cn{font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cs{font-size:.68rem;color:var(--m);margin-top:1px;}
+.qr{display:flex;align-items:center;gap:4px;margin-top:5px;}
+.qb{width:24px;height:24px;background:var(--s2);border:1px solid var(--b);border-radius:5px;color:var(--t);font-size:.88rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .14s;}
+.qb:hover{background:var(--b);}
+.qi{width:48px;background:var(--bg);border:1px solid var(--b);border-radius:5px;padding:3px;text-align:center;color:var(--t);font-family:'IBM Plex Mono',monospace;font-size:.78rem;}
+.cri{text-align:right;flex-shrink:0;}
+.cpr{font-family:'IBM Plex Mono',monospace;font-size:.84rem;font-weight:600;color:var(--a);}
+.brm{background:none;border:none;color:var(--m);cursor:pointer;font-size:.86rem;padding:2px 3px;border-radius:3px;transition:color .14s;display:block;margin-top:2px;margin-left:auto;}
+.brm:hover{color:var(--r);}
+
+.cf{border-top:1px solid var(--b);padding:11px 13px;}
+.sr{display:flex;justify-content:space-between;margin-bottom:5px;font-size:.81rem;}
+.sr .l{color:var(--m);}.sr .v{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.st{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--b);margin:6px 0 10px;font-size:1.05rem;font-weight:700;}
+.st .v{color:var(--a);font-family:'IBM Plex Mono',monospace;}
+.pl{font-size:.72rem;font-weight:600;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.qc{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;}
+.qcb{background:var(--s2);border:1px solid var(--b);border-radius:5px;padding:3px 7px;color:var(--t);font-size:.7rem;font-family:'IBM Plex Mono',monospace;cursor:pointer;transition:all .13s;}
+.qcb:hover{border-color:var(--a);color:var(--a);}
+.pi{width:100%;background:var(--bg);border:1px solid var(--b);border-radius:9px;padding:10px 13px;color:var(--t);font-family:'IBM Plex Mono',monospace;font-size:1.08rem;font-weight:600;margin-bottom:7px;transition:border-color .2s;}
+.pi:focus{outline:none;border-color:var(--a);}.pi.er{border-color:var(--r);}
+.cb{display:flex;justify-content:space-between;align-items:center;background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.3);border-radius:9px;padding:9px 13px;margin-bottom:9px;}
+.cb.in{background:rgba(248,81,73,.1);border-color:rgba(248,81,73,.3);}
+.cl{font-size:.82rem;font-weight:600;}
+.cv{font-family:'IBM Plex Mono',monospace;font-size:1.05rem;font-weight:700;color:var(--g);}
+.cb.in .cv{color:var(--r);}
+.bpay{width:100%;padding:12px;background:linear-gradient(135deg,var(--a),var(--a2));color:#000;font-weight:700;font-size:.96rem;border:none;border-radius:9px;cursor:pointer;font-family:'Sarabun',sans-serif;transition:opacity .2s;}
+.bpay:hover{opacity:.9;}.bpay:disabled{opacity:.35;cursor:not-allowed;}
+
+.hp{padding:16px 18px;overflow-y:auto;height:calc(100vh - 101px);}
+.htb{display:flex;align-items:center;gap:9px;margin-bottom:12px;}
+.hs{flex:1;background:var(--s);border:1px solid var(--b);border-radius:8px;padding:7px 12px;color:var(--t);font-family:'Sarabun',sans-serif;font-size:.86rem;}
+.hs:focus{outline:none;border-color:var(--a);}
+.bex{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:7px 11px;color:var(--t);font-size:.78rem;cursor:pointer;font-family:'Sarabun',sans-serif;white-space:nowrap;transition:all .14s;}
+.bex:hover{border-color:var(--a);color:var(--a);}
+.hst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.sc{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:10px 12px;}
+.scl{font-size:.68rem;color:var(--m);margin-bottom:3px;}
+.scv{font-family:'IBM Plex Mono',monospace;font-size:.98rem;font-weight:700;color:var(--a);}
+.hi{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:10px 14px;margin-bottom:7px;transition:border-color .14s;}
+.hi:hover{border-color:rgba(240,165,0,.4);}
+.hih{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.htm{font-size:.72rem;color:var(--m);}
+.hem{font-size:.71rem;background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.2);border-radius:10px;padding:2px 8px;color:var(--bl);}
+.hit{font-size:.79rem;color:var(--m);margin-bottom:4px;line-height:1.5;}
+.hif{display:flex;justify-content:space-between;align-items:center;}
+.hto{font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:700;color:var(--a);}
+.hch{font-size:.71rem;color:var(--g);}
+
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:500;}
+.mb{background:var(--s);border:1px solid var(--b);border-radius:18px;padding:28px;width:360px;max-width:95vw;text-align:center;}
+.mi{font-size:2.6rem;margin-bottom:11px;}
+.mb h3{font-size:1.1rem;font-weight:700;margin-bottom:13px;}
+.rc{background:var(--bg);border-radius:9px;padding:13px;margin-bottom:16px;text-align:left;font-size:.82rem;line-height:1.9;}
+.rr{display:flex;justify-content:space-between;}
+.rr.to{font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--a);}
+.rr.ch{color:var(--g);font-weight:700;}.rr.ca{color:var(--m);}
+.rm{font-size:.71rem;color:var(--m);margin-bottom:7px;border-bottom:1px dashed var(--b);padding-bottom:6px;}
+.mbt{padding:10px 30px;background:linear-gradient(135deg,var(--a),var(--a2));color:#000;font-weight:700;border:none;border-radius:9px;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:.96rem;}
+
+.tw{position:fixed;bottom:18px;right:18px;z-index:9000;display:flex;flex-direction:column;gap:7px;}
+.to_{background:var(--s);border:1px solid var(--b);border-radius:9px;padding:10px 14px;display:flex;align-items:center;gap:8px;animation:ti .22s ease;box-shadow:0 6px 18px rgba(0,0,0,.4);max-width:280px;}
+.to_.ok{border-color:rgba(63,185,80,.5);}.to_.er{border-color:rgba(248,81,73,.5);}
+@keyframes ti{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:translateX(0);}}
+
+@media(max-width:680px){
+  .mg{grid-template-columns:1fr;height:auto;}
+  .cp{height:auto;max-height:55vh;}
+  .hst{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div id="lov"><div class="sp"></div><div class="ltxt">กำลังเชื่อมต่อ Firebase...</div></div>
+
+<div id="lp">
+  <div class="lc">
+    <div class="ll">⛽</div>
+    <h1>ระบบขายน้ำมัน</h1>
+    <p class="lsub">POS System — เข้าสู่ระบบด้วยชื่อพนักงาน</p>
+    <div class="le" id="le"></div>
+    <label class="flbl">ชื่อพนักงาน</label>
+    <input class="fi" id="en" type="text" placeholder="กรอกชื่อ-นามสกุล" autocomplete="off"/>
+    <label class="flbl">รหัสผ่าน</label>
+    <input class="fi" id="ep" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="bp" onclick="doLogin()">เข้าสู่ระบบ</button>
+    <p class="lh">รหัสผ่านเริ่มต้น: <code>1234</code></p>
+  </div>
+</div>
+
+<div id="mp">
+  <header>
+    <div class="hl"><div class="hlo">⛽</div><h1>ระบบขายน้ำมัน</h1></div>
+    <div class="hr">
+      <div class="dbs"><div class="dd" id="dd"></div><span id="dl">เชื่อมต่อ...</span></div>
+      <span class="eb" id="eb"></span>
+      <button class="bo" onclick="doLogout()">ออกจากระบบ</button>
+    </div>
+  </header>
+  <div class="tb">
+    <button class="tbn ac" id="tS" onclick="sw('sale')">🛒 ขายน้ำมัน</button>
+    <button class="tbn" id="tH" onclick="sw('hist')">📋 ประวัติการขาย</button>
+  </div>
+
+  <div id="st">
+    <div class="mg">
+      <div class="pp">
+        <div class="pt">เลือกประเภทน้ำมัน</div>
+        <div class="og" id="og"></div>
+      </div>
+      <div class="cp">
+        <div class="ch">
+          <div><span style="font-size:.9rem;font-weight:700">รายการขาย</span><span class="cc_" id="cc">0</span></div>
+          <button class="bc" onclick="clearCart()">ล้างทั้งหมด</button>
+        </div>
+        <div class="ci" id="ci"><div class="ce"><div class="cei">🛒</div>ยังไม่มีรายการ<br>เลือกน้ำมันด้านซ้าย</div></div>
+        <div class="cf">
+          <div class="sr"><span class="l">ปริมาณรวม</span><span class="v" id="sl">0.00 ลิตร</span></div>
+          <div class="sr"><span class="l">จำนวนรายการ</span><span class="v" id="si">0 รายการ</span></div>
+          <div class="st"><span>ยอดรวม</span><span class="v" id="stt">฿0.00</span></div>
+          <div class="pl">รับเงินจากลูกค้า <span style="color:var(--r)">*</span></div>
+          <div class="qc">
+            <button class="qcb" onclick="setQC(20)">฿20</button>
+            <button class="qcb" onclick="setQC(50)">฿50</button>
+            <button class="qcb" onclick="setQC(100)">฿100</button>
+            <button class="qcb" onclick="setQC(500)">฿500</button>
+            <button class="qcb" onclick="setQC(1000)">฿1,000</button>
+            <button class="qcb" onclick="setQCE()">พอดี</button>
+          </div>
+          <input class="pi" id="ci2" type="number" placeholder="0.00" min="0" step="0.01" oninput="calcChange()"/>
+          <div class="cb" id="cb" style="display:none"><span class="cl" id="cll">เงินทอน</span><span class="cv" id="cv">฿0.00</span></div>
+          <button class="bpay" id="pb" onclick="doCheckout()" disabled>💳 ชำระเงิน</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ht" style="display:none">
+    <div class="hp">
+      <div class="htb">
+        <input class="hs" id="hsi" type="text" placeholder="🔍 ค้นหาพนักงาน, น้ำมัน..." oninput="filterH()"/>
+        <button class="bex" onclick="expCSV()">📥 Export CSV</button>
+      </div>
+      <div class="hst" id="hst"></div>
+      <div id="hl2"></div>
+    </div>
+  </div>
+</div>
+
+<div class="mov" id="modal">
+  <div class="mb">
+    <div class="mi">✅</div>
+    <h3>ชำระเงินสำเร็จ</h3>
+    <div class="rc" id="rc"></div>
+    <button class="mbt" onclick="closeModal()">รายการถัดไป</button>
+  </div>
+</div>
+
+<div class="tw" id="tw"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, push, onValue, remove, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ══════════════════════════════
+//  FIREBASE CONFIG
+// ══════════════════════════════
+const fbCfg = {
+  apiKey:            "AIzaSyCWPL7z-chQGuPMGTnk4osMm0xI6pC1WwA",
+  authDomain:        "possys-f69be.firebaseapp.com",
+  databaseURL:       "https://possys-f69be-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:         "possys-f69be",
+  storageBucket:     "possys-f69be.firebasestorage.app",
+  messagingSenderId: "149881890844",
+  appId:             "1:149881890844:web:e2d533827b17c2a919d7d9"
+};
+
+// ══════════════════════════════
+//  INIT
+// ══════════════════════════════
+const app = initializeApp(fbCfg);
+const db  = getDatabase(app);
+(()=>{
+
+  // สถานะออนไลน์
+  onValue(ref(db,'.info/connected'), s => {
+    const on = s.val() === true;
+    document.getElementById('dd').className = 'dd' + (on ? ' on' : '');
+    document.getElementById('dl').textContent = on ? 'ออนไลน์' : 'ออฟไลน์';
+  });
+
+  // ══════════════════════════════
+  //  OILS DATA
+  // ══════════════════════════════
+  const OILS = [
+    {id:'b7',    name:'แก๊สโซฮอล์ 91',  grade:'Gasohol 91',  price:34.84,icon:'🟢',color:'#3fb950'},
+    {id:'e10',   name:'แก๊สโซฮอล์ E10', grade:'Gasohol E10', price:33.54,icon:'🟡',color:'#f0a500'},
+    {id:'e20',   name:'แก๊สโซฮอล์ E20', grade:'Gasohol E20', price:32.94,icon:'🟠',color:'#e85d04'},
+    {id:'e85',   name:'แก๊สโซฮอล์ E85', grade:'Gasohol E85', price:24.74,icon:'🔴',color:'#f85149'},
+    {id:'b10',   name:'ดีเซล B10',       grade:'Diesel B10',  price:29.94,icon:'🔵',color:'#58a6ff'},
+    {id:'b20',   name:'ดีเซล B20',       grade:'Diesel B20',  price:28.04,icon:'🟣',color:'#a371f7'},
+    {id:'hid',   name:'ดีเซลพรีเมี่ยม', grade:'Hi-D',        price:31.94,icon:'⭐',color:'#d29922'},
+    {id:'ngv',   name:'NGV',             grade:'NGV',         price:15.31,icon:'🌿',color:'#39d353'},
+  ];
+
+  let cart=[], allSales=[], currentEmp=null;
+
+  // ══════════════════════════════
+  //  SESSION — ฟัง Firebase real-time
+  //  ล็อคอินเครื่องไหน ทุกเครื่องเข้าตาม
+  // ══════════════════════════════
+  const sesRef = ref(db,'session/current');
+
+  onValue(sesRef, snap => {
+    document.getElementById('lov').style.display = 'none';
+    const d = snap.val();
+    if (d && d.employee) {
+      currentEmp = d.employee;
+      showMain();
+    } else {
+      currentEmp = null;
+      document.getElementById('mp').style.display = 'none';
+      document.getElementById('lp').style.display = 'flex';
+      clearCart();
+    }
+  });
+
+  // ══════════════════════════════
+  //  AUTH
+  // ══════════════════════════════
+  window.doLogin = () => {
+    const name = document.getElementById('en').value.trim();
+    const pass = document.getElementById('ep').value;
+    const err  = document.getElementById('le');
+    if (!name) { showE(err,'กรุณากรอกชื่อพนักงาน'); return; }
+    if (!pass) { showE(err,'กรุณากรอกรหัสผ่าน'); return; }
+    if (pass !== '1234') { showE(err,'รหัสผ่านไม่ถูกต้อง'); return; }
+    err.style.display = 'none';
+    set(sesRef,{employee:name, loginAt:Date.now()});
+    push(ref(db,'logins'),{employee:name, timestamp:Date.now()});
+  };
+
+  window.doLogout = () => {
+    if (!confirm('ออกจากระบบ?\n(ทุกเครื่องจะออกพร้อมกัน)')) return;
+    remove(sesRef);
+  };
+
+  function showE(el,msg){el.textContent=msg;el.style.display='block';}
+
+  function showMain() {
+    document.getElementById('lp').style.display = 'none';
+    document.getElementById('mp').style.display = 'block';
+    document.getElementById('eb').textContent   = '👤 '+currentEmp;
+    renderOils();
+    renderCart();
+  }
+
+  // ══════════════════════════════
+  //  PRODUCTS
+  // ══════════════════════════════
+  function renderOils() {
+    document.getElementById('og').innerHTML = OILS.map(p=>`
+      <div class="oc" style="--cc:${p.color}" onclick="addCart('${p.id}')">
+        <div class="oa">+</div>
+        <div class="oi">${p.icon}</div>
+        <div class="on_">${p.name}</div>
+        <div class="og_">${p.grade}</div>
+        <div class="op">฿${p.price.toFixed(2)} <span>/ ลิตร</span></div>
+      </div>`).join('');
+  }
+
+  // ══════════════════════════════
+  //  CART
+  // ══════════════════════════════
+  window.addCart = id => {
+    const p=OILS.find(o=>o.id===id); if(!p)return;
+    const ex=cart.find(c=>c.id===id);
+    if(ex) ex.qty=+(ex.qty+1).toFixed(2);
+    else cart.push({...p,qty:1});
+    renderCart(); toast('เพิ่ม '+p.name,'ok');
+  };
+  window.remCart = id=>{cart=cart.filter(c=>c.id!==id);renderCart();};
+  window.chQty  = (id,d)=>{const it=cart.find(c=>c.id===id);if(!it)return;it.qty=Math.max(0.01,+(it.qty+d).toFixed(2));renderCart();};
+  window.setQty = (id,v)=>{const it=cart.find(c=>c.id===id);if(!it)return;const n=parseFloat(v);if(n>0){it.qty=n;renderCart();}};
+  window.clearCart = ()=>{cart=[];document.getElementById('ci2').value='';document.getElementById('cb').style.display='none';renderCart();};
+  const gtotal = ()=>cart.reduce((s,c)=>s+c.price*c.qty,0);
+
+  function renderCart(){
+    const el=document.getElementById('ci');
+    const tot=gtotal(), lit=cart.reduce((s,c)=>s+c.qty,0);
+    document.getElementById('cc').textContent = cart.length;
+    document.getElementById('sl').textContent = lit.toFixed(2)+' ลิตร';
+    document.getElementById('si').textContent = cart.length+' รายการ';
+    document.getElementById('stt').textContent= '฿'+tot.toFixed(2);
+    if(!cart.length){el.innerHTML='<div class="ce"><div class="cei">🛒</div>ยังไม่มีรายการ<br>เลือกน้ำมันด้านซ้าย</div>';calcChange();return;}
+    el.innerHTML=cart.map(it=>`
+      <div class="cit">
+        <div class="cin">
+          <div class="cn">${it.icon} ${it.name}</div>
+          <div class="qr">
+            <button class="qb" onclick="chQty('${it.id}',-1)">−</button>
+            <input class="qi" type="number" value="${it.qty}" min="0.01" step="0.01" onchange="setQty('${it.id}',this.value)"/>
+            <span style="font-size:.68rem;color:var(--m)">ลิตร</span>
+            <button class="qb" onclick="chQty('${it.id}',1)">+</button>
+          </div>
+          <div class="cs">฿${it.price.toFixed(2)}/ลิตร</div>
+        </div>
+        <div class="cri">
+          <div class="cpr">฿${(it.price*it.qty).toFixed(2)}</div>
+          <button class="brm" onclick="remCart('${it.id}')">✕</button>
+        </div>
+      </div>`).join('');
+    calcChange();
+  }
+
+  // ══════════════════════════════
+  //  PAYMENT
+  // ══════════════════════════════
+  window.setQC  = v=>{document.getElementById('ci2').value=v;calcChange();};
+  window.setQCE = ()=>{document.getElementById('ci2').value=gtotal().toFixed(2);calcChange();};
+  window.calcChange = ()=>{
+    const cash=parseFloat(document.getElementById('ci2').value)||0;
+    const tot=gtotal(), box=document.getElementById('cb');
+    const btn=document.getElementById('pb'), inp=document.getElementById('ci2');
+    if(!cart.length){box.style.display='none';btn.disabled=true;return;}
+    if(cash<=0){box.style.display='none';inp.classList.remove('er');btn.disabled=true;return;}
+    box.style.display='flex';
+    const chg=cash-tot;
+    if(chg<0){
+      box.classList.add('in');
+      document.getElementById('cll').textContent='⚠️ เงินไม่พอ';
+      document.getElementById('cv').textContent='-฿'+Math.abs(chg).toFixed(2);
+      inp.classList.add('er');btn.disabled=true;
+    }else{
+      box.classList.remove('in');
+      document.getElementById('cll').textContent='เงินทอน';
+      document.getElementById('cv').textContent='฿'+chg.toFixed(2);
+      inp.classList.remove('er');btn.disabled=false;
+    }
+  };
+
+  // ══════════════════════════════
+  //  CHECKOUT
+  // ══════════════════════════════
+  window.doCheckout = ()=>{
+    const cash=parseFloat(document.getElementById('ci2').value)||0;
+    const tot=gtotal();
+    if(!cart.length){toast('ไม่มีรายการ','er');return;}
+    if(cash<=0){document.getElementById('ci2').classList.add('er');toast('กรุณาระบุเงินที่รับ','er');return;}
+    if(cash<tot){toast('เงินไม่พอ','er');return;}
+    const chg=cash-tot, now=new Date();
+    const data={
+      employee:currentEmp, timestamp:Date.now(),
+      date:now.toLocaleDateString('th-TH'), time:now.toLocaleTimeString('th-TH'),
+      items:cart.map(c=>({id:c.id,name:c.name,qty:c.qty,price:c.price,subtotal:+(c.price*c.qty).toFixed(2)})),
+      totalLiter:+cart.reduce((s,c)=>s+c.qty,0).toFixed(2),
+      total:+tot.toFixed(2), cashReceived:cash, change:+chg.toFixed(2),
+    };
+    const btn=document.getElementById('pb');
+    btn.disabled=true;btn.textContent='⏳ กำลังบันทึก...';
+    push(ref(db,'sales'),data).then(()=>{
+      toast('บันทึกสำเร็จ ✓','ok');
+      const rows=data.items.map(i=>`<div class="rr"><span>${i.name} ${i.qty.toFixed(2)}ล.</span><span>฿${i.subtotal.toFixed(2)}</span></div>`).join('');
+      document.getElementById('rc').innerHTML=`
+        <div class="rm">${data.date} ${data.time} | ${currentEmp}</div>
+        ${rows}<hr style="border:none;border-top:1px dashed var(--b);margin:5px 0">
+        <div class="rr to"><span>ยอดรวม</span><span>฿${tot.toFixed(2)}</span></div>
+        <div class="rr ca"><span>รับเงิน</span><span>฿${cash.toFixed(2)}</span></div>
+        <div class="rr ch"><span>เงินทอน</span><span>฿${chg.toFixed(2)}</span></div>`;
+      document.getElementById('modal').style.display='flex';
+      clearCart();
+    }).catch(e=>toast('บันทึกไม่สำเร็จ: '+e.message,'er'))
+    .finally(()=>{btn.disabled=false;btn.textContent='💳 ชำระเงิน';});
+  };
+  window.closeModal=()=>{document.getElementById('modal').style.display='none';};
+
+  // ══════════════════════════════
+  //  TABS + HISTORY
+  // ══════════════════════════════
+  window.sw = t=>{
+    document.getElementById('st').style.display=t==='sale'?'block':'none';
+    document.getElementById('ht').style.display=t==='hist'?'block':'none';
+    document.getElementById('tS').classList.toggle('ac',t==='sale');
+    document.getElementById('tH').classList.toggle('ac',t==='hist');
+    if(t==='hist')loadH();
+  };
+
+  function loadH(){
+    document.getElementById('hl2').innerHTML='<div class="ce">⏳ กำลังโหลด...</div>';
+    get(query(ref(db,'sales'),orderByChild('timestamp'),limitToLast(200))).then(snap=>{
+      allSales=[];
+      snap.forEach(c=>allSales.unshift({key:c.key,...c.val()}));
+      renderH(allSales);
+    }).catch(e=>{document.getElementById('hl2').innerHTML='<div class="ce">❌ '+e.message+'</div>';});
+  }
+
+  window.filterH=()=>{
+    const q=document.getElementById('hsi').value.toLowerCase();
+    if(!q){renderH(allSales);return;}
+    renderH(allSales.filter(s=>(s.employee||'').toLowerCase().includes(q)||(s.items||[]).some(i=>i.name.toLowerCase().includes(q))));
+  };
+
+  function renderH(sales){
+    const se=document.getElementById('hst'), le=document.getElementById('hl2');
+    if(!sales.length){se.innerHTML='';le.innerHTML='<div class="ce"><div class="cei">📋</div>ไม่พบรายการ</div>';return;}
+    const rev=sales.reduce((s,x)=>s+(x.total||0),0);
+    const lit=sales.reduce((s,x)=>s+(x.totalLiter||0),0);
+    se.innerHTML=`
+      <div class="sc"><div class="scl">รายการทั้งหมด</div><div class="scv">${sales.length}</div></div>
+      <div class="sc"><div class="scl">ยอดรวม</div><div class="scv">฿${rev.toFixed(2)}</div></div>
+      <div class="sc"><div class="scl">ปริมาณรวม</div><div class="scv">${lit.toFixed(2)} ล.</div></div>`;
+    le.innerHTML=sales.map(s=>{
+      const dt=new Date(s.timestamp).toLocaleString('th-TH');
+      const its=(s.items||[]).map(i=>`${i.name} ${i.qty}ล.`).join(' · ');
+      return`<div class="hi">
+        <div class="hih"><span class="htm">🕐 ${dt}</span><span class="hem">${s.employee||'-'}</span></div>
+        <div class="hit">${its}</div>
+        <div class="hif"><span class="hto">฿${(s.total||0).toFixed(2)}</span><span class="hch">ทอน ฿${(s.change||0).toFixed(2)}</span></div>
+      </div>`;
+    }).join('');
+  }
+
+  // ══════════════════════════════
+  //  EXPORT CSV
+  // ══════════════════════════════
+  window.expCSV=()=>{
+    if(!allSales.length){toast('ไม่มีข้อมูล','er');return;}
+    const rows=[['วันที่','เวลา','พนักงาน','รายการ','ลิตรรวม','ยอดรวม','รับเงิน','เงินทอน']];
+    allSales.forEach(s=>rows.push([s.date||'',s.time||'',s.employee||'',(s.items||[]).map(i=>`${i.name}(${i.qty}ล.)`).join(';'),s.totalLiter||0,s.total||0,s.cashReceived||0,s.change||0]));
+    const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+    const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'})),download:`oil_${new Date().toISOString().slice(0,10)}.csv`});
+    a.click();toast('Export สำเร็จ','ok');
+  };
+
+  // ══════════════════════════════
+  //  TOAST
+  // ══════════════════════════════
+  window.toast=(msg,type='ok')=>{
+    const w=document.getElementById('tw'),el=document.createElement('div');
+    el.className=`to_ ${type}`;
+    el.innerHTML=`<span>${type==='ok'?'✅':'❌'}</span><span style="font-size:.84rem">${msg}</span>`;
+    w.appendChild(el);setTimeout(()=>el.remove(),3000);
+  };
+
+})();
+</script>
+</body>
+</html>
